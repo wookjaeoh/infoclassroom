@@ -13,10 +13,13 @@
 
 ## 시작하기
 
+Postgres가 필요합니다. (로컬 Docker, Neon 무료 티어 등)
+
 ```bash
 cp .env.example .env
+# .env 에 DATABASE_URL / SESSION_SECRET / ADMIN_SIGNUP_CODE 설정
 npm install
-npx prisma migrate dev
+npx prisma migrate deploy
 npm run dev
 ```
 
@@ -33,20 +36,25 @@ npm run dev
 ## 기술 스택
 
 - Next.js (App Router) + TypeScript + Tailwind CSS
-- Prisma + SQLite (로컬)
+- Prisma + PostgreSQL
 - 세션: JWT 쿠키 (`jose`)
 
 ## Vercel 배포
 
-1. Neon/Supabase 등 Postgres 생성
-2. `prisma/schema.prisma`의 `provider`를 `postgresql`로 변경
-3. Vercel 환경변수: `DATABASE_URL`, `SESSION_SECRET`, `ADMIN_SIGNUP_CODE`
-4. 빌드 시 `prisma migrate deploy` 실행
+1. Neon/Supabase 등에서 Postgres 생성 후 connection string 복사
+2. [Vercel](https://vercel.com) → GitHub 저장소 `infoclassroom` Import
+3. Environment Variables 등록:
+   - `DATABASE_URL` — Postgres URL (`?sslmode=require` 권장)
+   - `SESSION_SECRET` — 32자 이상 랜덤 문자열
+   - `ADMIN_SIGNUP_CODE` — 관리자 가입 코드
+4. Deploy (빌드 시 `prisma migrate deploy` 자동 실행)
+5. 배포 URL의 `/register`에서 관리자 계정 생성
 
 ## 스크립트
 
 | 명령 | 설명 |
 |------|------|
 | `npm run dev` | 개발 서버 |
-| `npm run build` | 프로덕션 빌드 |
+| `npm run build` | 마이그레이션 + 프로덕션 빌드 |
+| `npm run db:deploy` | 마이그레이션만 적용 |
 | `npx prisma studio` | DB GUI |
